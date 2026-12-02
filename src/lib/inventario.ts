@@ -42,8 +42,9 @@ export const setoresQuery = queryOptions({
       endereco: string | null;
     }>,
 });
+
 export const setorQuery = (id: string) =>
-  queryOptions({
+   queryOptions({
     queryKey: ["setor", id],
     queryFn: async () => {
       const [s, us, apps] = await Promise.all([
@@ -53,8 +54,7 @@ export const setorQuery = (id: string) =>
       ]);
       return { setor: ok(s), usuarios: ok(us), apps: ok(apps) };
     },
-  });
-
+   });
 
 export const equipamentosQuery = queryOptions({
   queryKey: ["equipamentos"],

@@ -132,7 +132,7 @@ function Pagina() {
     enabled: aba === "Franquias",
   });
 
-  // Busca histórico de chamados da franquia aberta
+      // Busca histórico de chamados da franquia aberta
   const { data: chamados = [], isLoading: carregandoChamados, refetch: recarregarChamados } = useQuery({
     queryKey: ["franquia_chamados", franquiaHistorico?.id],
     queryFn: async () => {
@@ -141,8 +141,9 @@ function Pagina() {
         .from("franquia_chamados")
         .select("*")
         .eq("setor_id", franquiaHistorico.id)
-      .order("data_registro", { ascending: false });
-
+        .order("data_registro", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as any[];
     },
     enabled: !!franquiaHistorico?.id && modalHistoricoAberto,
   });
@@ -966,7 +967,7 @@ function Pagina() {
 
                 <div>
                   <label className="text-[11px] font-semibold text-muted-ink">Nº do Chamado (Opcional)</label>
-                  <Inputp
+                  <Input
                     placeholder="Ex: #10452"
                     value={chamadoForm.numero_chamado}
                     onChange={(e) => setChamadoForm((p) => ({ ...p, numero_chamado: e.target.value }))}
