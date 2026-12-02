@@ -68,6 +68,29 @@ function Pagina() {
   const [buscaFranquias, setBuscaFranquias] = useState("");
   const [mostrarSenhas, setMostrarSenhas] = useState<Record<string, boolean>>({});
 
+    // Estado para edição rápida de endereço nos cards
+  const [setorEnderecoEdit, setSetorEnderecoEdit] = useState<{ id: string; nome: string; endereco: string } | null>(null);
+  const [salvandoEndereco, setSalvandoEndereco] = useState(false);
+
+  async function salvarEnderecoRapido() {
+    if (!setorEnderecoEdit) return;
+    setSalvandoEndereco(true);
+    try {
+      const { error } = await supabase
+        .from("setores")
+        .update({ endereco: setorEnderecoEdit.endereco.trim() || null } as any)
+        .eq("id", setorEnderecoEdit.id);
+      if (error) throw error;
+      toast.success("Endereço atualizado com sucesso!");
+      qc.invalidateQueries({ queryKey: ["setores"] });
+      setSetorEnderecoEdit(null);
+    } catch (err: any) {
+      toast.error(err.message || "Erro ao salvar endereço");
+    } finally {
+      setSalvandoEndereco(false);
+    }
+  }
+
   // Modais de Franquias
   const [modalFranquiaAberto, setModalFranquiaAberto] = useState(false);
   const [franquiaEmEdicao, setFranquiaEmEdicao] = useState<any | null>(null);
@@ -114,13 +137,12 @@ function Pagina() {
     queryKey: ["franquia_chamados", franquiaHistorico?.id],
     queryFn: async () => {
       if (!franquiaHistorico?.id) return [];
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from("franquia_chamados")
         .select("*")
         .eq("setor_id", franquiaHistorico.id)
-        .order("data_registro", { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as any[];
+      .order("data_registro", { ascending: false });
+
     },
     enabled: !!franquiaHistorico?.id && modalHistoricoAberto,
   });
@@ -276,13 +298,12 @@ function Pagina() {
 
         // Registra evento de ativação inicial no histórico
         if (data?.id) {
-          await supabase.from("franquia_chamados").insert({
-            setor_id: data.id,
-            tipo_evento: "Ativação inicial",
-            motivo: "Cadastro e ativação inicial da unidade de franquia no inventário.",
-            tecnico: "Equipe de TI",
-            senha_alterada: !!franquiaForm.senha_login,
-          } as any);
+          await (supabase as any).from("franquia_chamados").insert({
+           setor_id: data.id,
+          tipo_evento: "Ativação inicial",
+           // ...
+        });
+
         }
         toast.success("Franquia cadastrada com sucesso!");
       }
@@ -324,7 +345,7 @@ function Pagina() {
       const houveTrocaSenha = !!chamadoForm.novaSenha.trim();
 
       // 1. Grava no histórico de chamados
-      const { error: errChamado } = await supabase.from("franquia_chamados").insert({
+      const { error: errChamado } = await (supabase as any).from("franquia_chamados").insert({
         setor_id: franquiaHistorico.id,
         tipo_evento: chamadoForm.tipo_evento,
         numero_chamado: chamadoForm.numero_chamado.trim() || null,
@@ -740,7 +761,7 @@ function Pagina() {
             {visiveis.map((s) => {
               const ls = locais.filter((l) => l.setor_id === s.id);
               return (
-                <Cartao key={s.id} className="p-4">
+                                  <Cartao key={s.id} className="p-4">
                   <div className="flex items-center justify-between">
                     <Link to="/setores/$id" params={{ id: s.id }} className="text-[14px] font-bold hover:text-brand">
                       {s.nome} <span className="font-mono text-[11px] font-normal text-muted-ink">· {ls.reduce((n, l) => n + qtd(l.id), 0)} equip. · ver detalhes →</span>
@@ -763,6 +784,28 @@ function Pagina() {
                       )}
                     </div>
                   </div>
+
+                  {/* Linha do endereço da loja / setor com botão de edição rápida */}
+                  <div className="mt-1 mb-2 flex items-center justify-between gap-2 border-b border-line/60 pb-2 text-[12px]">
+                    <div className="flex items-center gap-1.5 text-muted-ink truncate" title={s.endereco ?? "Sem endereço cadastrado"}>
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-brand" />
+                      <span className={s.endereco ? "text-ink truncate" : "italic text-muted-ink"}>
+                        {s.endereco || "Sem endereço cadastrado"}
+                      </span>
+                    </div>
+                    {podeEditar && (
+                      <button
+                        type="button"
+                        onClick={() => setSetorEnderecoEdit({ id: s.id, nome: s.nome, endereco: s.endereco ?? "" })}
+                        className="shrink-0 p-1 text-muted-ink hover:text-brand"
+                        title="Editar endereço"
+                      >
+                        <Pencil className="h-3 w-3" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Lista de localizações do setor */}
                   <ul className="mt-3 divide-y divide-line text-[12.5px]">
                     {ls.map((l) => (
                       <li key={l.id} className="flex items-center gap-2 py-2">
@@ -777,6 +820,7 @@ function Pagina() {
                     ))}
                     {ls.length === 0 && <li className="py-2 text-muted-ink">Nenhuma localização.</li>}
                   </ul>
+
                   {podeEditar && (
                     <div className="mt-3 flex gap-2">
                       <Input
@@ -790,6 +834,7 @@ function Pagina() {
                     </div>
                   )}
                 </Cartao>
+
               );
             })}
           </div>
@@ -894,6 +939,7 @@ function Pagina() {
               Registro de ativações, intervenções de suporte e histórico de recolocação de senhas no perfil da franquia.
             </DialogDescription>
           </DialogHeader>
+          
 
           {/* Form para registrar novo chamado/intervenção */}
           <div className="my-3 rounded-lg border border-line bg-surface-raised/40 p-3">
@@ -920,7 +966,7 @@ function Pagina() {
 
                 <div>
                   <label className="text-[11px] font-semibold text-muted-ink">Nº do Chamado (Opcional)</label>
-                  <Input
+                  <Inputp
                     placeholder="Ex: #10452"
                     value={chamadoForm.numero_chamado}
                     onChange={(e) => setChamadoForm((p) => ({ ...p, numero_chamado: e.target.value }))}
@@ -1020,9 +1066,42 @@ function Pagina() {
             )}
           </div>
 
-          <DialogFooter className="pt-3">
+                    <DialogFooter className="pt-3">
             <Button variant="outline" onClick={() => setModalHistoricoAberto(false)}>
               Fechar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* COLE AQUI NO FINAL: */}
+      {/* MODAL: EDITAR ENDEREÇO DO SETOR / LOJA */}
+      <Dialog open={!!setorEnderecoEdit} onOpenChange={(open) => !open && setSetorEnderecoEdit(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-brand" />
+              Endereço · {setorEnderecoEdit?.nome}
+            </DialogTitle>
+            <DialogDescription>
+              Informe o endereço completo da unidade para facilitar a consulta da equipe.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-2">
+            <label className="text-xs font-semibold text-muted-ink">Endereço Completo</label>
+            <Input
+              placeholder="Ex: Av. Marechal Tito, 1234 - São Miguel Paulista - SP"
+              value={setorEnderecoEdit?.endereco ?? ""}
+              onChange={(e) => setSetorEnderecoEdit((prev) => prev ? { ...prev, endereco: e.target.value } : null)}
+              className="mt-1 text-xs"
+            />
+          </div>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" size="sm" onClick={() => setSetorEnderecoEdit(null)}>
+              Cancelar
+            </Button>
+            <Button size="sm" onClick={salvarEnderecoRapido} disabled={salvandoEndereco}>
+              {salvandoEndereco ? "Salvando..." : "Salvar Endereço"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1030,3 +1109,4 @@ function Pagina() {
     </>
   );
 }
+

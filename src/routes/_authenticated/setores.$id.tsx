@@ -36,9 +36,9 @@ const tem = (tipo: string, k: string) => tipo.toLowerCase().includes(k);
 const usuarioSchema = z.object({
   nome: z.string().trim().min(1, "Informe o nome").max(100),
   email: z.union([z.literal(""), z.string().trim().email("E-mail inválido").max(255)]),
+  senha_email: z.string().trim().max(100).optional(), // <-- adicione esta linha
   celular: z.string().trim().max(30),
   computador: z.string().trim().max(100).optional(),
-  senha_email: z.string().trim().max(100).optional(), // <-- adicione esta linha
   senha: z.string().trim().max(100).optional(),
   anydesk: z.string().trim().max(50).optional(),
   senha_anydesk: z.string().trim().max(100).optional(),
@@ -98,15 +98,15 @@ function Pagina() {
     const r = usuarioSchema.safeParse(u);
       if (!r.success) { toast.error(r.error.issues[0]?.message ?? "Dados inválidos"); return; }
       const { error } = await supabase.from("setor_usuarios").insert({
-        setor_id: id,
-        nome: r.data.nome,
-        email: r.data.email || null,
-        senha_email: r.data.senha_email || null, // <-- Faltando aqui
-        celular: r.data.celular || null,
-        computador: r.data.computador || null,
-        senha: r.data.senha || null,
-        anydesk: r.data.anydesk || null,
-        senha_anydesk: r.data.senha_anydesk || null,
+      setor_id: id,
+      nome: r.data.nome,
+      email: r.data.email || null,
+      senha_email: r.data.senha_email || null, // <-- Faltando aqui
+      celular: r.data.celular || null,
+      computador: r.data.computador || null,
+      senha: r.data.senha || null,
+      anydesk: r.data.anydesk || null,
+      senha_anydesk: r.data.senha_anydesk || null,
       } as any);
 
 
