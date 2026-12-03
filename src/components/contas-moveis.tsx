@@ -234,13 +234,31 @@ function ContaDialog({ aberto, onClose, onCriada, conta }: { aberto: boolean; on
       <DialogContent className="sm:max-w-md">
         <DialogHeader><DialogTitle>{conta ? "Editar conta" : "Nova conta de e-mail"}</DialogTitle></DialogHeader>
         <div className="grid gap-3">
-          <Campo label="E-mail *"><Input value={f.email} onChange={set("email")} maxLength={150} placeholder="loja@gmail.com" /></Campo>
-          <Campo label="Senha">
-            <div className="flex gap-2">
-              <Input type={ver ? "text" : "password"} value={f.senha} onChange={set("senha")} maxLength={100} />
-              <Button type="button" variant="outline" size="sm" onClick={() => setVer(!ver)}>{ver ? "Ocultar" : "Mostrar"}</Button>
-            </div>
-          </Campo>
+          <Campo label="E-mail *">
+  <Input
+    name="novo_email_movel"
+    type="text"
+    autoComplete="off"
+    value={f.email}
+    onChange={set("email")}
+    maxLength={150}
+    placeholder="loja@gmail.com"
+  />
+</Campo>
+<Campo label="Senha">
+  <div className="flex gap-2">
+    <Input
+      name="nova_senha_movel"
+      type={ver ? "text" : "password"}
+      autoComplete="new-password"
+      value={f.senha}
+      onChange={set("senha")}
+      maxLength={100}
+    />
+    <Button type="button" variant="outline" size="sm" onClick={() => setVer(!ver)}>{ver ? "Ocultar" : "Mostrar"}</Button>
+  </div>
+</Campo>
+
           <Campo label="E-mail de recuperação"><Input value={f.email_recuperacao} onChange={set("email_recuperacao")} maxLength={150} /></Campo>
           <Campo label="Telefone de verificação (2 etapas)"><Input value={f.telefone_2fa} onChange={set("telefone_2fa")} maxLength={30} /></Campo>
           <Campo label="PIN"><Input value={f.pin} onChange={set("pin")} maxLength={20} /></Campo>
