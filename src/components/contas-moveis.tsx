@@ -233,31 +233,40 @@ function ContaDialog({ aberto, onClose, onCriada, conta }: { aberto: boolean; on
     <Dialog open={aberto} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader><DialogTitle>{conta ? "Editar conta" : "Nova conta de e-mail"}</DialogTitle></DialogHeader>
-        <div className="grid gap-3">
+          <div className="grid gap-3">
+          {/* Campos isca invisíveis para capturar o preenchimento automático do navegador */}
+          <div style={{ position: "absolute", opacity: 0, pointerEvents: "none", height: 0, width: 0, overflow: "hidden" }} aria-hidden="true">
+            <input type="text" name="fake_user" tabIndex={-1} autoComplete="username" />
+            <input type="password" name="fake_pass" tabIndex={-1} autoComplete="current-password" />
+          </div>
+
           <Campo label="E-mail *">
-  <Input
-    name="novo_email_movel"
-    type="text"
-    autoComplete="off"
-    value={f.email}
-    onChange={set("email")}
-    maxLength={150}
-    placeholder="loja@gmail.com"
-  />
-</Campo>
-<Campo label="Senha">
-  <div className="flex gap-2">
-    <Input
-      name="nova_senha_movel"
-      type={ver ? "text" : "password"}
-      autoComplete="new-password"
-      value={f.senha}
-      onChange={set("senha")}
-      maxLength={100}
-    />
-    <Button type="button" variant="outline" size="sm" onClick={() => setVer(!ver)}>{ver ? "Ocultar" : "Mostrar"}</Button>
-  </div>
-</Campo>
+            <Input
+              name="cm_email_avulso"
+              type="text"
+              autoComplete="one-time-code"
+              value={f.email}
+              onChange={set("email")}
+              maxLength={150}
+              placeholder="loja@gmail.com"
+            />
+          </Campo>
+
+          <Campo label="Senha">
+            <div className="flex gap-2">
+              <Input
+                name="cm_senha_avulsa"
+                type={ver ? "text" : "password"}
+                autoComplete="new-password"
+                value={f.senha}
+                onChange={set("senha")}
+                maxLength={100}
+              />
+              <Button type="button" variant="outline" size="sm" onClick={() => setVer(!ver)}>
+                {ver ? "Ocultar" : "Mostrar"}
+              </Button>
+            </div>
+          </Campo>
 
           <Campo label="E-mail de recuperação"><Input value={f.email_recuperacao} onChange={set("email_recuperacao")} maxLength={150} /></Campo>
           <Campo label="Telefone de verificação (2 etapas)"><Input value={f.telefone_2fa} onChange={set("telefone_2fa")} maxLength={30} /></Campo>
