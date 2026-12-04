@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
-import type { Json, Tables } from "@/integrations/supabase/types";
+import type { Tables } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
 import { ehMovel } from "@/components/equipamento-form";
 import { AssinaturaPad } from "@/components/assinatura-pad";
@@ -22,7 +22,7 @@ export function TermoDialog({ equip, setor = "", onClose }: { equip: Tables<"equ
   const valido = () => formRef.current?.reportValidity() ?? false;
 
   async function salvar(extra: { status: string; assinatura?: string; assinado_em?: string }) {
-    const { data, error } = await supabase.from("termos").insert({ equipamento_id: equip.id, dados: dados as unknown as Json, ...extra }).select("token").single();
+    const { data, error } = await supabase.from("termos").insert({ equipamento_id: equip.id, dados, ...extra }).select("token").single();
     if (error) throw new Error(error.message);
     qc.invalidateQueries({ queryKey: ["termos", equip.id] });
     return data.token;

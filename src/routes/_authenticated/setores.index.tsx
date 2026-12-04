@@ -78,7 +78,7 @@ function Pagina() {
     try {
       const { error } = await supabase
         .from("setores")
-        .update({ endereco: setorEnderecoEdit.endereco.trim() || null } as any)
+        .update({ endereco: setorEnderecoEdit.endereco.trim() || null })
         .eq("id", setorEnderecoEdit.id);
       if (error) throw error;
       toast.success("Endereço atualizado com sucesso!");

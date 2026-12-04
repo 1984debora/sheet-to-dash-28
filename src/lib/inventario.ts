@@ -61,15 +61,10 @@ export const setoresQuery = queryOptions({
   queryKey: ["setores"],
   queryFn: async () =>
     ok(
-      await (supabase.from("setores") as any)
+      await supabase.from("setores")
         .select("id, nome, categoria, endereco")
         .order("nome")
-    ) as Array<{
-      id: string;
-      nome: string;
-      categoria: string;
-      endereco: string | null;
-    }>,
+    ),
 });
 
 export const setorQuery = (id: string) =>

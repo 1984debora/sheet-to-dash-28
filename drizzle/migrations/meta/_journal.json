@@ -106,6 +106,13 @@
       "when": 1795001334603,
       "tag": "0014_segunda_tela_e_acessos_usuarios",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796398249225,
+      "tag": "0015_adicionar_endereco_setores",
+      "breakpoints": true
     }
   ]
 }

@@ -27,6 +27,7 @@ export type Database = {
           telefone_2fa: string | null
           vinculado_em: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -89,6 +90,7 @@ export type Database = {
           updated_at: string
           usuario_responsavel: string | null
         }
+        ComputedFields: never
         Insert: {
           armazenamento_capacidade?: string | null
           armazenamento_tipo?: string | null
@@ -164,6 +166,7 @@ export type Database = {
           tipo: string
           usuario: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           equipamento_id: string
@@ -202,6 +205,7 @@ export type Database = {
           inicio: string
           usuario: string
         }
+        ComputedFields: never
         Insert: {
           equipamento_id: string
           fim?: string | null
@@ -233,6 +237,7 @@ export type Database = {
           nome: string
           setor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -268,6 +273,7 @@ export type Database = {
           tecnico: string | null
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           custo?: number | null
@@ -315,6 +321,7 @@ export type Database = {
           usuario_anterior: string | null
           usuario_novo: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data?: string
@@ -376,6 +383,7 @@ export type Database = {
           ultima_alteracao: string
           usuario: string | null
         }
+        ComputedFields: never
         Insert: {
           anydesk?: string | null
           criado_por?: string
@@ -421,6 +429,7 @@ export type Database = {
           ultima_atualizacao: string | null
           versao: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           fornecedor?: string | null
@@ -464,6 +473,7 @@ export type Database = {
           senha_anydesk: string | null
           setor_id: string
         }
+        ComputedFields: never
         Insert: {
           anydesk?: string | null
           celular?: string | null
@@ -502,14 +512,17 @@ export type Database = {
         Row: {
           categoria: string
           created_at: string
+          endereco: string | null
           id: string
           nome: string
           observacoes: string | null
           usa_scanner: boolean
         }
+        ComputedFields: never
         Insert: {
           categoria?: string
           created_at?: string
+          endereco?: string | null
           id?: string
           nome: string
           observacoes?: string | null
@@ -518,6 +531,7 @@ export type Database = {
         Update: {
           categoria?: string
           created_at?: string
+          endereco?: string | null
           id?: string
           nome?: string
           observacoes?: string | null
@@ -536,6 +550,7 @@ export type Database = {
           suprimento_id: string
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           destino?: string | null
@@ -584,6 +599,7 @@ export type Database = {
           nome: string
           quantidade: number
         }
+        ComputedFields: never
         Insert: {
           categoria: string
           condicao?: string
@@ -612,19 +628,20 @@ export type Database = {
           assinatura: string | null
           created_at: string
           criado_por: string | null
-          dados: Json
+          dados: NonNullable<Json>
           equipamento_id: string
           id: string
           status: string
           tipo: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           assinado_em?: string | null
           assinatura?: string | null
           created_at?: string
           criado_por?: string | null
-          dados: Json
+          dados: NonNullable<Json>
           equipamento_id: string
           id?: string
           status?: string
@@ -636,7 +653,7 @@ export type Database = {
           assinatura?: string | null
           created_at?: string
           criado_por?: string | null
-          dados?: Json
+          dados?: NonNullable<Json>
           equipamento_id?: string
           id?: string
           status?: string
@@ -659,6 +676,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -685,7 +703,7 @@ export type Database = {
         Returns: undefined
       }
       admin_listar_equipe: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           email: string
           id: string
@@ -708,9 +726,9 @@ export type Database = {
         }
         Returns: boolean
       }
-      membro_equipe: { Args: never; Returns: boolean }
-      meu_papel: { Args: never; Returns: string }
-      pode_editar: { Args: never; Returns: boolean }
+      membro_equipe: { Args: Record<PropertyKey, never>; Returns: boolean }
+      meu_papel: { Args: Record<PropertyKey, never>; Returns: string }
+      pode_editar: { Args: Record<PropertyKey, never>; Returns: boolean }
       termo_publico: { Args: { _token: string }; Returns: Json }
     }
     Enums: {
