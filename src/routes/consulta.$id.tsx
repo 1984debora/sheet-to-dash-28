@@ -22,6 +22,10 @@ export const Route = createFileRoute("/consulta/$id")({
     meta: [
       { title: "Consulta de Patrimônio | Óticas Gassi" },
       { name: "description", content: "Ficha pública de patrimônio e histórico do equipamento." },
+      { property: "og:title", content: "Consulta de Patrimônio | Óticas Gassi" },
+      { property: "og:description", content: "Ficha pública de patrimônio e histórico do equipamento." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),

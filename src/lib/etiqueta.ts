@@ -28,6 +28,7 @@ export async function baixarEtiquetasLote(equips: Array<Pick<Tables<"equipamento
 
   for (let i = 0; i < equips.length; i++) {
     const equip = equips[i];
+    if (!equip) continue;
     if (i > 0) {
       doc.addPage([40, 17], "landscape");
     }

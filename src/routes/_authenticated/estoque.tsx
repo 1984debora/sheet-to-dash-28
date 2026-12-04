@@ -5,7 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { UsuarioSugestao } from "@/components/usuario-sugestao";
 import { Cartao, Campo, Pill, Titulo, Vazio, selectCls } from "@/components/inventario";
 import { EquipamentoForm } from "@/components/equipamento-form";
 import { TermoDialog } from "@/components/termo-dialog";
@@ -154,7 +154,7 @@ export function EstoqueConteudo({ localPadrao, semHistorico }: { localPadrao?: s
                     {saida?.id === e.id ? (
                       <div className="flex flex-wrap items-end gap-2">
                         <Campo label="Entregar para">
-                          <Input value={saida.usuario} onChange={(ev) => setSaida({ ...saida, usuario: ev.target.value })} maxLength={100} />
+                          <UsuarioSugestao aria-label="Entregar para" value={saida.usuario} onChange={(ev) => setSaida({ ...saida, usuario: ev.target.value })} maxLength={100} />
                         </Campo>
                         <Campo label="Destino">
                           <select className={selectCls} value={saida.local} onChange={(ev) => setSaida({ ...saida, local: ev.target.value })}>

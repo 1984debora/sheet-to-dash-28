@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { unificarNomesUsuarios } from "@/lib/nomes-usuarios";
 
 export const STATUS_EQUIP = ["Em uso", "Em estoque", "Em manutenção", "Enviado ao patrimônio", "Descartado",] as const;
 export const CATEGORIAS_SETOR = ["Administrativo", "Lojas", "Franquias"] as const;
@@ -16,6 +17,34 @@ function ok<T>(r: { data: T | null; error: { message: string } | null }): T {
   if (r.error) throw new Error(r.error.message);
   return r.data as T;
 }
+
+export const nomesUsuariosQuery = queryOptions({
+  queryKey: ["nomes_usuarios"],
+  queryFn: async () => {
+    // Paginação evita perder sugestões quando o inventário ultrapassa o limite de linhas.
+    async function carregar(fonte: "cadastro" | "equipamentos" | "historico") {
+      const nomes: Array<string | null> = [];
+      const tamanho = 500;
+      for (let inicio = 0; ; inicio += tamanho) {
+        const consulta = fonte === "cadastro"
+          ? supabase.from("setor_usuarios").select("id, nome").order("id")
+          : fonte === "equipamentos"
+            ? supabase.from("equipamentos").select("id, usuario_responsavel").order("id")
+            : supabase.from("historico_usuarios").select("id, usuario").order("id");
+        const resultado = await consulta.range(inicio, inicio + tamanho - 1);
+        if (resultado.error) throw new Error(resultado.error.message);
+        const linhas = resultado.data ?? [];
+        for (const linha of linhas) {
+          nomes.push("nome" in linha ? linha.nome : "usuario_responsavel" in linha ? linha.usuario_responsavel : linha.usuario);
+        }
+        if (linhas.length < tamanho) return nomes;
+      }
+    }
+    return unificarNomesUsuarios(...await Promise.all([
+      carregar("cadastro"), carregar("equipamentos"), carregar("historico"),
+    ]));
+  },
+});
 
 export const localizacoesQuery = queryOptions({
   queryKey: ["localizacoes"],

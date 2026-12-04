@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { UsuarioSugestao } from "@/components/usuario-sugestao";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Campo, selectCls } from "@/components/inventario";
@@ -235,7 +236,7 @@ export function EquipamentoForm({
           <Campo label={mob ? "IMEI / Nº de série" : "Nº de série"}><Input value={f.numero_serie} onChange={set("numero_serie")} maxLength={100} /></Campo>
           <Campo label="Marca"><Input value={f.marca} onChange={set("marca")} maxLength={60} /></Campo>
           <Campo label="Modelo"><Input value={f.modelo} onChange={set("modelo")} maxLength={100} /></Campo>
-          <Campo label="Usuário responsável"><Input value={f.usuario_responsavel} onChange={set("usuario_responsavel")} maxLength={100} /></Campo>
+          <Campo label="Usuário responsável"><UsuarioSugestao aria-label="Usuário responsável" value={f.usuario_responsavel} onChange={set("usuario_responsavel")} maxLength={100} /></Campo>
           <Campo label="Data de compra"><Input type="date" value={f.data_compra} onChange={set("data_compra")} /></Campo>
           <Campo label="Garantia até"><Input type="date" value={f.garantia_ate} onChange={set("garantia_ate")} /></Campo>
           

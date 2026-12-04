@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Sugestões de usuários cadastrados e históricos no equipamento e na saída do estoque, mantendo digitação livre
 - [x] Subgrupo Estoque dentro de TI
 - [x] Termo de responsabilidade em PDF na entrega e no equipamento
 - [x] Cadastro de acessos das lojas com senhas protegidas
