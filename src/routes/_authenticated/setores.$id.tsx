@@ -91,28 +91,51 @@ function Pagina() {
     // Usuários
   const [u, setU] = useState({ nome: "", email: "", senha_email: "", celular: "", computador: "", senha: "", anydesk: "", senha_anydesk: "" });
   const [mostrarSenhas, setMostrarSenhas] = useState<Record<string, boolean>>({});
+  const [salvandoUsuario, setSalvandoUsuario] = useState(false);
+
 
 
   async function addUsuario(e: React.FormEvent) {
     e.preventDefault();
-    const r = usuarioSchema.safeParse(u);
-      if (!r.success) { toast.error(r.error.issues[0]?.message ?? "Dados inválidos"); return; }
+      const [mostrarSenhas, setMostrarSenhas] = useState<Record<string, boolean>>({});
+      const [salvandoUsuario, setSalvandoUsuario] = useState(false);
+
+      async function addUsuario(e: React.FormEvent) {
+        e.preventDefault();
+        const r = usuarioSchema.safeParse(u);
+        if (!r.success) { toast.error(r.error.issues[0]?.message ?? "Dados inválidos"); return; }
+
+    // 🔒 Trava: não permite cadastrar com o mesmo nome neste setor
+        const nomeNormalizado = r.data.nome.trim().toLowerCase();
+        const jaExiste = usuarios.some((user) => user.nome.trim().toLowerCase() === nomeNormalizado);
+        if (jaExiste) {
+          toast.error(`Já existe um colaborador cadastrado com o nome "${r.data.nome.trim()}" neste setor.`);
+          return;
+      }
+
+      setSalvandoUsuario(true);
+      try {
       const { error } = await supabase.from("setor_usuarios").insert({
-      setor_id: id,
-      nome: r.data.nome,
-      email: r.data.email || null,
-      senha_email: r.data.senha_email || null, // <-- Faltando aqui
-      celular: r.data.celular || null,
-      computador: r.data.computador || null,
-      senha: r.data.senha || null,
-      anydesk: r.data.anydesk || null,
-      senha_anydesk: r.data.senha_anydesk || null,
+        setor_id: id,
+        nome: r.data.nome.trim(),
+        email: r.data.email || null,
+        senha_email: r.data.senha_email || null,
+        celular: r.data.celular || null,
+        computador: r.data.computador || null,
+        senha: r.data.senha || null,
+        anydesk: r.data.anydesk || null,
+        senha_anydesk: r.data.senha_anydesk || null,
       } as any);
 
+      if (error) { toast.error(error.message); return; }
+      setU({ nome: "", email: "", senha_email: "", celular: "", computador: "", senha: "", anydesk: "", senha_anydesk: "" });
+      toast.success("Usuário cadastrado com sucesso!");
+      atualizar();
+    } finally {
+      setSalvandoUsuario(false);
+    }
+  }
 
-    if (error) { toast.error(error.message); return; }
-    setU({ nome: "", email: "",senha_email: "", celular: "", computador: "", senha: "", anydesk: "", senha_anydesk: "" });
-    atualizar();
   }
 
   // Aplicativos
@@ -152,16 +175,25 @@ function Pagina() {
     const [termoEquip, setTermoEquip] = useState<(typeof todos)[number] | null>(null);
     const [edit, setEdit] = useState<{ id: string; nome: string; email: string; senha_email: string; celular: string; computador: string;  senha: string; anydesk: string; senha_anydesk: string } | null>(null);
 
-      async function salvarUsuario() {
-      if (!edit) return;
+        async function salvarUsuario() {
+    if (!edit) return;
     const r = usuarioSchema.safeParse(edit);
-      if (!r.success) { toast.error(r.error.issues[0]?.message ?? "Dados inválidos"); return; }
+    if (!r.success) { toast.error(r.error.issues[0]?.message ?? "Dados inválidos"); return; }
+
+    // 🔒 Trava: não permite renomear para o nome de outro colaborador já existente neste setor
+    const nomeNormalizado = r.data.nome.trim().toLowerCase();
+    const jaExiste = usuarios.some((user) => user.id !== edit.id && user.nome.trim().toLowerCase() === nomeNormalizado);
+    if (jaExiste) {
+      toast.error(`Já existe outro colaborador com o nome "${r.data.nome.trim()}" neste setor.`);
+      return;
+    }
+
     const { error } = await supabase.from("setor_usuarios").update({
-      nome: r.data.nome,
+      nome: r.data.nome.trim(),
       email: r.data.email || null,
       celular: r.data.celular || null,
       computador: r.data.computador || null,
-      senha_email: r.data.senha_email || null, // 👈 Certifique-se de que esta linha está aqui!
+      senha_email: r.data.senha_email || null,
       senha: r.data.senha || null,
       anydesk: r.data.anydesk || null,
       senha_anydesk: r.data.senha_anydesk || null,
@@ -169,8 +201,11 @@ function Pagina() {
 
     if (error) { toast.error(error.message); return; }
     setEdit(null);
+    toast.success("Usuário atualizado com sucesso!");
     atualizar();
   }
+
+  
   const estoqueDisp = todos.filter((e) => e.status === "Em estoque");
   const [troca, setTroca] = useState<{ id: string; novo: string } | null>(null);
   async function retirar(e: (typeof equips)[number]) {
@@ -386,7 +421,9 @@ function Pagina() {
                 <Input placeholder="Senha do Windows" type="password" autoComplete="new-password" value={u.senha} onChange={(e) => setU({ ...u, senha: e.target.value })} maxLength={100} />
                 <Input placeholder="ID AnyDesk" value={u.anydesk} onChange={(e) => setU({ ...u, anydesk: e.target.value })} maxLength={50} />
                 <Input placeholder="Senha AnyDesk" type="password" autoComplete="new-password" value={u.senha_anydesk} onChange={(e) => setU({ ...u, senha_anydesk: e.target.value })} maxLength={100} />
-                <Button type="submit" className="w-full">+ Adicionar Usuário</Button>
+                <Button type="submit" disabled={salvandoUsuario} className="w-full"> {salvandoUsuario ? "Adicionando..." : "+ Adicionar Usuário"}
+                </Button>
+
               </form>
             )}
             {usuarios.length === 0 ? <Vazio texto="Nenhum usuário cadastrado." /> : (
