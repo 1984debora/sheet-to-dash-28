@@ -97,24 +97,16 @@ function Pagina() {
 
   async function addUsuario(e: React.FormEvent) {
     e.preventDefault();
-      const [mostrarSenhas, setMostrarSenhas] = useState<Record<string, boolean>>({});
-      const [salvandoUsuario, setSalvandoUsuario] = useState(false);
-
-      async function addUsuario(e: React.FormEvent) {
-        e.preventDefault();
-        const r = usuarioSchema.safeParse(u);
-        if (!r.success) { toast.error(r.error.issues[0]?.message ?? "Dados inválidos"); return; }
-
-    // 🔒 Trava: não permite cadastrar com o mesmo nome neste setor
-        const nomeNormalizado = r.data.nome.trim().toLowerCase();
-        const jaExiste = usuarios.some((user) => user.nome.trim().toLowerCase() === nomeNormalizado);
-        if (jaExiste) {
-          toast.error(`Já existe um colaborador cadastrado com o nome "${r.data.nome.trim()}" neste setor.`);
-          return;
-      }
-
-      setSalvandoUsuario(true);
-      try {
+    if (salvandoUsuario) return;
+    const r = usuarioSchema.safeParse(u);
+    if (!r.success) { toast.error(r.error.issues[0]?.message ?? "Dados inválidos"); return; }
+    const nomeNormalizado = r.data.nome.trim().toLowerCase();
+    if (usuarios.some((user) => user.nome.trim().toLowerCase() === nomeNormalizado)) {
+      toast.error(`Já existe um colaborador cadastrado com o nome "${r.data.nome.trim()}" neste setor.`);
+      return;
+    }
+    setSalvandoUsuario(true);
+    try {
       const { error } = await supabase.from("setor_usuarios").insert({
         setor_id: id,
         nome: r.data.nome.trim(),
@@ -126,7 +118,6 @@ function Pagina() {
         anydesk: r.data.anydesk || null,
         senha_anydesk: r.data.senha_anydesk || null,
       } as any);
-
       if (error) { toast.error(error.message); return; }
       setU({ nome: "", email: "", senha_email: "", celular: "", computador: "", senha: "", anydesk: "", senha_anydesk: "" });
       toast.success("Usuário cadastrado com sucesso!");
@@ -134,8 +125,6 @@ function Pagina() {
     } finally {
       setSalvandoUsuario(false);
     }
-  }
-
   }
 
   // Aplicativos
