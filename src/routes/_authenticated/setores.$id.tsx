@@ -19,7 +19,7 @@ import { gerarRelatorioSetor } from "@/lib/relatorio-setor";
 import { TermoDialog } from "@/components/termo-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EstoqueConteudo } from "./estoque";
-import { setorEhTI } from "@/lib/estoque-regras";
+import { dadosDevolucaoEstoque, encontrarLocalEstoqueTI, setorEhTI } from "@/lib/estoque-regras";
 
 export const Route = createFileRoute("/_authenticated/setores/$id")({
   head: () => ({ meta: [{ title: "Detalhes do setor | Inventário de TI" }, { name: "description", content: "Equipamentos, usuários, aplicativos e acessos protegidos do setor." }, { property: "og:title", content: "Detalhes do setor | Inventário de TI" }, { property: "og:description", content: "Equipamentos, usuários, aplicativos e acessos protegidos do setor." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -197,16 +197,47 @@ function Pagina() {
   
   const estoqueDisp = todos.filter((e) => e.status === "Em estoque");
   const [troca, setTroca] = useState<{ id: string; novo: string } | null>(null);
+
+  async function garantirLocalEstoqueTI() {
+    const existente = encontrarLocalEstoqueTI(locais);
+    if (existente) return existente.id;
+
+    let setorTIId = locais.find((local) => setorEhTI(local.setores?.nome ?? ""))?.setor_id;
+    if (!setorTIId) {
+      const { data: setores, error } = await supabase.from("setores").select("id, nome");
+      if (error) { toast.error(error.message); return null; }
+      setorTIId = setores.find((setor) => setorEhTI(setor.nome))?.id;
+    }
+    if (!setorTIId) {
+      toast.error("Cadastre o setor TI antes de devolver equipamentos ao estoque.");
+      return null;
+    }
+
+    const { data: criado, error } = await supabase.from("localizacoes")
+      .insert({ setor_id: setorTIId, nome: "Estoque" })
+      .select("id")
+      .single();
+    if (error) { toast.error(`Não foi possível criar o Estoque da TI: ${error.message}`); return null; }
+    await qc.invalidateQueries({ queryKey: ["localizacoes"] });
+    return criado.id;
+  }
+
   async function retirar(e: (typeof equips)[number]) {
-    if (!confirm(`Retirar ${e.patrimonio} do setor e devolver ao estoque?`)) return;
+    if (!confirm(`Retirar ${e.patrimonio} do setor e devolver ao Estoque da TI?`)) return;
+    const localEstoqueId = await garantirLocalEstoqueTI();
+    if (!localEstoqueId) return;
     const { error } = await supabase.from("equipamentos")
-      .update({ status: "Em estoque", usuario_responsavel: null }).eq("id", e.id);
+      .update(dadosDevolucaoEstoque(localEstoqueId)).eq("id", e.id);
     if (error) { toast.error(error.message); return; }
-    await supabase.from("movimentacoes").insert({
-      equipamento_id: e.id, origem_localizacao_id: e.localizacao_id, usuario_anterior: e.usuario_responsavel,
-      motivo: "Retirado do setor — devolvido ao estoque",
+    const { error: erroHistorico } = await supabase.from("movimentacoes").insert({
+      equipamento_id: e.id,
+      origem_localizacao_id: e.localizacao_id,
+      destino_localizacao_id: localEstoqueId,
+      usuario_anterior: e.usuario_responsavel,
+      motivo: "Retirado do setor — devolvido ao Estoque da TI",
     });
-    toast.success("Equipamento devolvido ao estoque");
+    if (erroHistorico) toast.error(`Equipamento movido, mas o histórico não foi gravado: ${erroHistorico.message}`);
+    else toast.success("Equipamento devolvido ao Estoque da TI");
     qc.invalidateQueries();
   }
 
@@ -215,20 +246,31 @@ function Pagina() {
     const antigo = equips.find((e) => e.id === troca.id);
     if (!antigo) return;
     const novo = todos.find((e) => e.id === troca.novo);
+    const localEstoqueId = await garantirLocalEstoqueTI();
+    if (!localEstoqueId) return;
     const r1 = await supabase.from("equipamentos")
-      .update({ status: "Em estoque", usuario_responsavel: null }).eq("id", antigo.id);
+      .update(dadosDevolucaoEstoque(localEstoqueId)).eq("id", antigo.id);
     if (r1.error) { toast.error(r1.error.message); return; }
     const r2 = await supabase.from("equipamentos").update({
       status: "Em uso", usuario_responsavel: antigo.usuario_responsavel, localizacao_id: antigo.localizacao_id,
     }).eq("id", troca.novo);
-    if (r2.error) { toast.error(r2.error.message); return; }
-    await supabase.from("movimentacoes").insert([
-      { equipamento_id: antigo.id, origem_localizacao_id: antigo.localizacao_id, usuario_anterior: antigo.usuario_responsavel,
-        motivo: `Substituído por ${novo?.patrimonio ?? ""} — devolvido ao estoque` },
+    if (r2.error) {
+      await supabase.from("equipamentos").update({
+        status: antigo.status,
+        usuario_responsavel: antigo.usuario_responsavel,
+        localizacao_id: antigo.localizacao_id,
+      }).eq("id", antigo.id);
+      toast.error(`A substituição foi cancelada: ${r2.error.message}`);
+      return;
+    }
+    const { error: erroHistorico } = await supabase.from("movimentacoes").insert([
+      { equipamento_id: antigo.id, origem_localizacao_id: antigo.localizacao_id, destino_localizacao_id: localEstoqueId,
+        usuario_anterior: antigo.usuario_responsavel, motivo: `Substituído por ${novo?.patrimonio ?? ""} — devolvido ao Estoque da TI` },
       { equipamento_id: troca.novo, origem_localizacao_id: novo?.localizacao_id ?? null, destino_localizacao_id: antigo.localizacao_id,
         usuario_novo: antigo.usuario_responsavel, motivo: `Substitui ${antigo.patrimonio}` },
     ]);
-    toast.success("Substituição registrada e estoque atualizado");
+    if (erroHistorico) toast.error(`Substituição concluída, mas o histórico não foi gravado: ${erroHistorico.message}`);
+    else toast.success("Substituição registrada; equipamento antigo enviado ao Estoque da TI");
     setTroca(null);
     qc.invalidateQueries();
   }

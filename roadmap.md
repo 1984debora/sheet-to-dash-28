@@ -18,3 +18,4 @@
 - [x] Termo de devolução com assinatura na tela e link
 - [x] Saída de suprimento ligada a patrimônio
 - [x] Upgrade de RAM/SSD atualiza o cadastro
+- [ ] Substituir ou retirar equipamento do setor movendo o antigo para o Estoque da TI com histórico
