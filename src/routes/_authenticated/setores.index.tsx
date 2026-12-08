@@ -226,6 +226,14 @@ function Pagina() {
     qc.invalidateQueries();
   }
 
+  async function renomearLocal(id: string, atual: string) {
+    const nome = window.prompt("Novo nome da localização:", atual)?.trim().slice(0, 80);
+    if (!nome || nome === atual) return;
+    const { error } = await supabase.from("localizacoes").update({ nome }).eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    qc.invalidateQueries();
+  }
+
   async function remover(tabela: "setores" | "localizacoes", id: string, nome: string) {
     if (!confirm(`Remover "${nome}"? Equipamentos nele ficarão sem local.`)) return;
     const { error } = await supabase.from(tabela).delete().eq("id", id);
@@ -812,8 +820,13 @@ function Pagina() {
                       <li key={l.id} className="flex items-center gap-2 py-2">
                         <span>{l.nome}</span>
                         <span className="font-mono text-[11px] text-muted-ink">{qtd(l.id)} equip.</span>
+                        {podeEditar && (
+                          <button onClick={() => renomearLocal(l.id, l.nome)} className="ml-auto p-1 text-muted-ink hover:text-brand" title="Renomear localização">
+                            <Pencil className="h-3 w-3" />
+                          </button>
+                        )}
                         {ehAdmin && (
-                          <button onClick={() => remover("localizacoes", l.id, l.nome)} className="ml-auto text-[11px] text-muted-ink hover:text-crit">
+                          <button onClick={() => remover("localizacoes", l.id, l.nome)} className={`${podeEditar ? "" : "ml-auto "}text-[11px] text-muted-ink hover:text-crit`}>
                             ×
                           </button>
                         )}
