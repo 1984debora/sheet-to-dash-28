@@ -19,3 +19,5 @@
 - [x] Saída de suprimento ligada a patrimônio
 - [x] Upgrade de RAM/SSD atualiza o cadastro
 - [ ] Substituir ou retirar equipamento do setor movendo o antigo para o Estoque da TI com histórico
+- [x] Aba Patrimônio em Equipamentos com motivo editável e seleção para termo de envio
+- [x] Nome de quem está conectado no responsável de TI dos termos de envio, responsabilidade e devolução

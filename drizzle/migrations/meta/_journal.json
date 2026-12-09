@@ -113,6 +113,13 @@
       "when": 1796398249225,
       "tag": "0015_adicionar_endereco_setores",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796815934792,
+      "tag": "0016_equipamentos_motivo_patrimonio",
+      "breakpoints": true
     }
   ]
 }

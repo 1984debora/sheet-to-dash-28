@@ -1,0 +1,2 @@
+ALTER TABLE public.equipamentos ADD COLUMN IF NOT EXISTS motivo_patrimonio text;
+COMMENT ON COLUMN public.equipamentos.motivo_patrimonio IS 'Motivo editável do envio ao patrimônio, independente das observações gerais.';

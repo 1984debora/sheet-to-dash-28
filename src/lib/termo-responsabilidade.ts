@@ -1,6 +1,6 @@
 import type { Tables } from "@/integrations/supabase/types";
 
-export type DadosTermo = { empresa: string; usuario: string; documento: string; setor: string; data: string; acessorios: string; condicoes: string };
+export type DadosTermo = { empresa: string; usuario: string; documento: string; setor: string; data: string; acessorios: string; condicoes: string; responsavelTi?: string };
 export type EquipTermo = Pick<Tables<"equipamentos">, "patrimonio" | "tipo" | "marca" | "modelo" | "numero_serie" | "processador" | "ram_capacidade" | "ram_tipo" | "armazenamento_capacidade" | "armazenamento_tipo">;
 export async function baixarTermo(equip: EquipTermo, dados: DadosTermo, assinatura?: { png: string; em: string }) {
   const { jsPDF } = await import("jspdf");
@@ -35,9 +35,11 @@ export async function baixarTermo(equip: EquipTermo, dados: DadosTermo, assinatu
   }
   doc.line(18, y, 96, y); doc.line(114, y, 192, y);
   doc.text("Assinatura do colaborador", 18, y + 7); doc.text("Responsável da TI", 114, y + 7);
+  if (dados.responsavelTi) { doc.setFontSize(9); doc.text(doc.splitTextToSize(dados.responsavelTi, 78), 114, y + 13); }
   doc.save(`termo-${equip.patrimonio.replace(/[^a-z0-9-]/gi, "_")}.pdf`);
 }
 export type DadosTermoDevolucao = {
+  responsavelTi?: string;
   empresa: string;
   usuario: string;
   documento: string;
@@ -119,6 +121,7 @@ export async function baixarTermoDevolucao(equip: EquipTermo, dados: DadosTermoD
   doc.line(114, y, 192, y);
   doc.text("Colaborador (devolução)", 18, y + 7);
   doc.text("Responsável TI (recebimento)", 114, y + 7);
+  if (dados.responsavelTi) { doc.setFontSize(9); doc.text(doc.splitTextToSize(dados.responsavelTi, 78), 114, y + 13); }
 
   doc.save(`devolucao-${equip.patrimonio.replace(/[^a-z0-9-]/gi, "_")}.pdf`);
 }

@@ -8,6 +8,7 @@ import { AssinaturaPad } from "@/components/assinatura-pad";
 import { baixarTermoDevolucao, type DadosTermoDevolucao } from "@/lib/termo-responsabilidade";
 import { Campo } from "@/components/inventario";
 import { setorEhTI } from "@/lib/estoque-regras";
+import { identificarResponsavelTi } from "@/lib/responsavel-ti";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -40,7 +41,7 @@ export function TermoDevolucaoDialog({ equip, setor = "", onClose }: { equip: Ta
   const set = (k: keyof DadosTermoDevolucao) => (e: { target: { value: string } }) => setF((p) => ({ ...p, [k]: e.target.value }));
 
   async function salvar(extra: { status: string; assinatura?: string; assinado_em?: string }) {
-    const { data, error } = await supabase.from("termos").insert({ equipamento_id: equip.id, tipo: "Devolução", dados: { ...f }, ...extra }).select("token").single();
+    const { data, error } = await supabase.from("termos").insert({ equipamento_id: equip.id, tipo: "Devolução", dados: await identificarResponsavelTi(f), ...extra }).select("token").single();
     if (error) throw new Error(error.message);
     qc.invalidateQueries({ queryKey: ["termos", equip.id] });
     return data.token;
@@ -51,7 +52,7 @@ export function TermoDevolucaoDialog({ equip, setor = "", onClose }: { equip: Ta
       const em = new Date().toISOString();
       await salvar({ status: "Assinado", assinatura: png, assinado_em: em });
       await devolverAoEstoque();
-      await baixarTermoDevolucao(equip, f, { png, em });
+      await baixarTermoDevolucao(equip, await identificarResponsavelTi(f), { png, em });
       toast.success("Termo de devolução assinado e salvo na ficha");
       onClose();
     } catch (e) { toast.error(e instanceof Error ? e.message : "Erro ao salvar"); } finally { setBusy(false); }
@@ -77,7 +78,7 @@ export function TermoDevolucaoDialog({ equip, setor = "", onClose }: { equip: Ta
             <Button variant="outline" onClick={onClose}>Fechar</Button>
           </div>
         </div>}
-        <form ref={formRef} className={modo === "form" ? "grid gap-3 sm:grid-cols-2" : "hidden"} onSubmit={async (e) => { e.preventDefault(); setBusy(true); try { await devolverAoEstoque(); await baixarTermoDevolucao(equip, f); toast.success("Termo de devolução baixado"); } catch { toast.error("Não foi possível gerar o termo"); } finally { setBusy(false); } }}>
+        <form ref={formRef} className={modo === "form" ? "grid gap-3 sm:grid-cols-2" : "hidden"} onSubmit={async (e) => { e.preventDefault(); setBusy(true); try { await devolverAoEstoque(); await baixarTermoDevolucao(equip, await identificarResponsavelTi(f)); toast.success("Termo de devolução baixado"); } catch { toast.error("Não foi possível gerar o termo"); } finally { setBusy(false); } }}>
           <Campo label="Empresa *"><Input required maxLength={150} value={f.empresa} onChange={set("empresa")} /></Campo>
           <Campo label="Colaborador *"><Input required maxLength={150} value={f.usuario} onChange={set("usuario")} /></Campo>
           <Campo label="Documento / matrícula"><Input maxLength={150} value={f.documento} onChange={set("documento")} /></Campo>

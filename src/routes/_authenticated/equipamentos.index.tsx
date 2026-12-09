@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Cartao, Pill, Titulo, Vazio, selectCls } from "@/components/inventario";
 import { ContasMoveisPainel } from "@/components/contas-moveis";
+import { PatrimonioPainel } from "@/components/patrimonio-painel";
 import { EquipamentoForm } from "@/components/equipamento-form";
 import { equipamentosQuery, fmtData, localizacoesQuery, rotuloLocal, statusGarantia, STATUS_EQUIP } from "@/lib/inventario";
 import { baixarEtiquetasLote } from "@/lib/etiqueta";
@@ -27,7 +28,7 @@ function Lista() {
   const { podeEditar } = usePapel();
   const [busca, setBusca] = useState("");
   const [status, setStatus] = useState("todos");
-  const [aba, setAba] = useState<"equip" | "contas">("equip");
+  const [aba, setAba] = useState<"equip" | "contas" | "patrimonio">("equip");
 
   // 1. Filtragem da busca e status
   const filtrados = useMemo(() => {
@@ -79,13 +80,12 @@ function Lista() {
         sub={`${equips.length} cadastrados`}
         acao={podeEditar && <Button onClick={() => setNovo(true)}>+ Novo equipamento</Button>}
       />
-      {podeEditar && (
-        <div className="mb-3 flex gap-2">
+        <div className="mb-3 flex flex-wrap gap-2">
           <Button size="sm" variant={aba === "equip" ? "default" : "outline"} onClick={() => setAba("equip")}>Equipamentos</Button>
-          <Button size="sm" variant={aba === "contas" ? "default" : "outline"} onClick={() => setAba("contas")}>Contas de e-mail (celulares/tablets)</Button>
+          <Button size="sm" variant={aba === "patrimonio" ? "default" : "outline"} onClick={() => setAba("patrimonio")}>Patrimônio ({equips.filter((e) => e.status === "Enviado ao patrimônio").length})</Button>
+          {podeEditar && <Button size="sm" variant={aba === "contas" ? "default" : "outline"} onClick={() => setAba("contas")}>Contas de e-mail (celulares/tablets)</Button>}
         </div>
-      )}
-      {aba === "contas" && podeEditar ? <ContasMoveisPainel /> : (
+      {aba === "patrimonio" ? <PatrimonioPainel /> : aba === "contas" && podeEditar ? <ContasMoveisPainel /> : (
       <Cartao className="overflow-hidden">
         {/* Barra superior de busca, status e botões de impressão */}
         <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3">

@@ -75,6 +75,7 @@ export type Database = {
           localizacao_id: string | null
           marca: string | null
           modelo: string | null
+          motivo_patrimonio: string | null
           numero_serie: string | null
           observacoes: string | null
           patrimonio: string
@@ -103,6 +104,7 @@ export type Database = {
           localizacao_id?: string | null
           marca?: string | null
           modelo?: string | null
+          motivo_patrimonio?: string | null
           numero_serie?: string | null
           observacoes?: string | null
           patrimonio: string
@@ -130,6 +132,7 @@ export type Database = {
           localizacao_id?: string | null
           marca?: string | null
           modelo?: string | null
+          motivo_patrimonio?: string | null
           numero_serie?: string | null
           observacoes?: string | null
           patrimonio?: string

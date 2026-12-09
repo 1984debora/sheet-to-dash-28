@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ehMovel } from "@/components/equipamento-form";
 import { AssinaturaPad } from "@/components/assinatura-pad";
 import { baixarTermo } from "@/lib/termo-responsabilidade";
+import { identificarResponsavelTi } from "@/lib/responsavel-ti";
 import { Campo } from "@/components/inventario";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,7 +23,7 @@ export function TermoDialog({ equip, setor = "", onClose }: { equip: Tables<"equ
   const valido = () => formRef.current?.reportValidity() ?? false;
 
   async function salvar(extra: { status: string; assinatura?: string; assinado_em?: string }) {
-    const { data, error } = await supabase.from("termos").insert({ equipamento_id: equip.id, dados, ...extra }).select("token").single();
+    const { data, error } = await supabase.from("termos").insert({ equipamento_id: equip.id, dados: await identificarResponsavelTi(dados), ...extra }).select("token").single();
     if (error) throw new Error(error.message);
     qc.invalidateQueries({ queryKey: ["termos", equip.id] });
     return data.token;
@@ -33,7 +34,7 @@ export function TermoDialog({ equip, setor = "", onClose }: { equip: Tables<"equ
     try {
       const em = new Date().toISOString();
       await salvar({ status: "Assinado", assinatura: png, assinado_em: em });
-      await baixarTermo(equip, dados, { png, em });
+      await baixarTermo(equip, await identificarResponsavelTi(dados), { png, em });
       toast.success("Termo assinado e salvo na ficha do equipamento");
       onClose();
     } catch (e) { toast.error(e instanceof Error ? e.message : "Erro ao salvar"); } finally { setBusy(false); }
@@ -58,7 +59,7 @@ export function TermoDialog({ equip, setor = "", onClose }: { equip: Tables<"equ
         <Button variant="outline" onClick={onClose}>Fechar</Button>
       </div>
     </div>}
-    <form ref={formRef} className={modo === "form" ? "grid gap-3 sm:grid-cols-2" : "hidden"} onSubmit={async e => { e.preventDefault(); setBusy(true); try { await baixarTermo(equip, dados); toast.success("Termo baixado para assinatura"); } catch { toast.error("Não foi possível gerar o termo"); } finally { setBusy(false); } }}>
+    <form ref={formRef} className={modo === "form" ? "grid gap-3 sm:grid-cols-2" : "hidden"} onSubmit={async e => { e.preventDefault(); setBusy(true); try { await baixarTermo(equip, await identificarResponsavelTi(dados)); toast.success("Termo baixado para assinatura"); } catch { toast.error("Não foi possível gerar o termo"); } finally { setBusy(false); } }}>
       {([ ["empresa", "Empresa *"], ["usuario", "Colaborador *"], ["documento", "Documento / matrícula"], ["setor", "Setor / loja"], ["data", "Data de entrega *"] ] as const).map(([key, label]) => <Campo key={key} label={label}><Input type={key === "data" ? "date" : "text"} required={["empresa", "usuario", "data"].includes(key)} maxLength={150} value={dados[key]} onChange={e => setDados({ ...dados, [key]: e.target.value })} /></Campo>)}
       <Campo label="Acessórios"><Input value={dados.acessorios} maxLength={500} onChange={e => setDados({ ...dados, acessorios: e.target.value })} /></Campo>
       <div className="sm:col-span-2"><Campo label="Condições de entrega"><Textarea maxLength={1000} value={dados.condicoes} onChange={e => setDados({ ...dados, condicoes: e.target.value })} /></Campo></div>
