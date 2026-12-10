@@ -21,3 +21,5 @@
 - Permissions: roles admin/tecnico in user_roles (no role = read-only usuario); RLS on app tables allows SELECT to all, INSERT/UPDATE via pode_editar(), DELETE admin only. UI gating via usePapel is cosmetic.
 - User creation/deletion uses supabaseAdmin in admin.functions.ts after has_role check; public signup is disabled.
 - Remote term signing uses unguessable tokens on public.termos, read/signed only through SECURITY DEFINER functions granted to anon (/assinar/$token).
+
+- Global search (Ctrl+K) lives in src/components/busca-global.tsx and reads only non-secret columns; never add passwords to search or the quick store card.

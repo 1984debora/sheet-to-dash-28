@@ -2,6 +2,7 @@ import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/
 import { useQueryClient } from "@tanstack/react-query";
 import { usePapel } from "@/hooks/use-papel";
 import { supabase } from "@/integrations/supabase/client";
+import { BuscaGlobal } from "@/components/busca-global";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -47,6 +48,7 @@ function Layout() {
             <div className="ml-2 h-8 w-1 -skew-x-12 bg-brand" />
             <div className="text-[18px] font-extrabold italic tracking-tight text-ink">CONTROLE <span className="text-brand">TI</span></div>
             <div className="ml-auto flex items-center gap-3">
+              <BuscaGlobal />
               <span className="hidden text-[12px] font-medium text-muted-ink md:block">{user.email} · {papel === "admin" ? "Administrador" : papel === "tecnico" ? "Técnico" : "Usuário"}</span>
             </div>
           </div>
