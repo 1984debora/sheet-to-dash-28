@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Cartao, Campo, Titulo, Vazio, selectCls } from "@/components/inventario";
 import { setoresQuery, equipamentosQuery, suprimentosQuery, suprimentoMovimentosQuery } from "@/lib/inventario";
+import { filtrarSuprimentos, resumoPorTipo } from "@/lib/suprimentos-regras";
 
 export const Route = createFileRoute("/_authenticated/suprimentos")({
   head: () => ({ meta: [{ title: "Suprimentos | Inventário de TI" }, { name: "description", content: "Controle de suprimentos de TI: quantidades, mínimos, entradas e saídas." }, { property: "og:title", content: "Suprimentos | Inventário de TI" }, { property: "og:description", content: "Controle de suprimentos de TI: quantidades, mínimos, entradas e saídas." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -32,8 +33,13 @@ export function SuprimentosConteudo() {
   const { podeEditar } = usePapel();
   const [form, setForm] = useState({ nome: "", categoria: CATEGORIAS[0] as string, especificacao: "", quantidade: "0", minimo: "1" });
   const [mov, setMov] = useState<{ id: string; tipo: "Entrada" | "Saída"; quantidade: string; destino: string; patrimonio: string } | null>(null);
+  const [busca, setBusca] = useState("");
+  const [tipoFiltro, setTipoFiltro] = useState("");
 
   const baixos = itens.filter((i) => i.quantidade <= i.minimo);
+  const resumo = resumoPorTipo(itens);
+  const filtrados = filtrarSuprimentos(itens, busca, tipoFiltro);
+  const buscando = busca.trim() !== "" || tipoFiltro !== "";
 
   async function salvarNovo() {
     if (!form.nome.trim()) { toast.error("Informe o nome do suprimento"); return; }
@@ -133,13 +139,75 @@ export function SuprimentosConteudo() {
         </Cartao>
       )}
 
+      <div className="mb-4 grid gap-4 lg:grid-cols-[2fr_1fr]">
+        <Cartao className="p-4">
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-[14px] font-bold">Resumo por tipo de item</h2>
+            {tipoFiltro && (
+              <button type="button" onClick={() => setTipoFiltro("")} className="font-mono text-[11px] text-brand hover:underline">
+                limpar filtro de tipo
+              </button>
+            )}
+          </div>
+          {resumo.length === 0 ? <Vazio texto="Nenhum suprimento cadastrado." /> : (
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {resumo.map((r) => (
+                <button
+                  key={r.categoria}
+                  type="button"
+                  aria-pressed={tipoFiltro === r.categoria}
+                  onClick={() => setTipoFiltro(tipoFiltro === r.categoria ? "" : r.categoria)}
+                  className={`rounded-lg border p-2.5 text-left transition-colors hover:bg-soft ${
+                    tipoFiltro === r.categoria ? "border-brand bg-soft" : "border-line"
+                  }`}
+                >
+                  <span className="block text-[12.5px] font-semibold">{r.categoria}</span>
+                  <span className="block font-mono text-[11px] text-muted-ink">
+                    {r.itens} {r.itens === 1 ? "item" : "itens"} · {r.quantidade} em estoque
+                  </span>
+                  {r.baixos > 0 && (
+                    <span className="mt-1 block font-mono text-[11px] font-semibold text-warn">
+                      {r.baixos} abaixo do mínimo
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+        </Cartao>
+
+        <Cartao className="p-4">
+          <h2 className="mb-2 text-[14px] font-bold">Buscar item</h2>
+          <Input
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Nome, especificação ou tipo"
+            aria-label="Buscar suprimento"
+          />
+          <p className="mt-2 font-mono text-[11px] text-muted-ink">
+            {filtrados.length} de {itens.length} {itens.length === 1 ? "item" : "itens"}
+            {tipoFiltro ? ` · tipo: ${tipoFiltro}` : ""}
+          </p>
+          {buscando && (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="mt-1"
+              onClick={() => { setBusca(""); setTipoFiltro(""); }}
+            >
+              Limpar busca
+            </Button>
+          )}
+        </Cartao>
+      </div>
+
       <Cartao className="mb-4">
         <h2 className="px-4 pt-4 text-[14px] font-bold">Itens</h2>
-        {itens.length === 0 ? <Vazio texto="Nenhum suprimento cadastrado." /> : (
+        {filtrados.length === 0 ? <Vazio texto={itens.length === 0 ? "Nenhum suprimento cadastrado." : "Nenhum item encontrado para esta busca."} /> : (
           <table className="w-full text-[12.5px]">
             <thead><tr><th className={th}>Nome</th><th className={th}>Categoria</th><th className={th}>Especificação</th><th className={th}>Quantidade</th><th className={th}>Mínimo</th><th /></tr></thead>
             <tbody className="divide-y divide-line">
-              {itens.map((i) => (
+              {filtrados.map((i) => (
                 <tr key={i.id}>
                   <td className={`${td} font-medium`}>{i.nome}</td>
                   <td className={td}>{i.categoria}</td>
