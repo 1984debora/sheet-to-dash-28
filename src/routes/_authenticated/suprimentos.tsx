@@ -30,7 +30,7 @@ export function SuprimentosConteudo() {
   const { data: setores = [] } = useQuery(setoresQuery);
 
   const [novo, setNovo] = useState(false);
-  const { podeEditar } = usePapel();
+  const { podeEditar, ehAdmin } = usePapel();
   const [form, setForm] = useState({ nome: "", categoria: CATEGORIAS[0] as string, especificacao: "", quantidade: "0", minimo: "1" });
   const [mov, setMov] = useState<{ id: string; tipo: "Entrada" | "Saída"; quantidade: string; destino: string; patrimonio: string } | null>(null);
   const [busca, setBusca] = useState("");
@@ -54,6 +54,17 @@ export function SuprimentosConteudo() {
     toast.success("Suprimento cadastrado");
     setNovo(false);
     setForm({ nome: "", categoria: CATEGORIAS[0], especificacao: "", quantidade: "0", minimo: "1" });
+    qc.invalidateQueries();
+  }
+
+  async function excluir(i: { id: string; nome: string }) {
+    if (!window.confirm(`Excluir "${i.nome}"? O histórico de movimentações deste item também será apagado.`)) return;
+    const { error: errMovs } = await supabase.from("suprimento_movimentos").delete().eq("suprimento_id", i.id);
+    if (errMovs) { toast.error(errMovs.message); return; }
+    const { error } = await supabase.from("suprimentos").delete().eq("id", i.id);
+    if (error) { toast.error(error.message); return; }
+    if (mov?.id === i.id) setMov(null);
+    toast.success("Item excluído");
     qc.invalidateQueries();
   }
 
@@ -242,7 +253,10 @@ export function SuprimentosConteudo() {
                         <Button size="sm" variant="ghost" onClick={() => setMov(null)}>Cancelar</Button>
                       </div>
                     ) : (
-                      <Button size="sm" variant="outline" onClick={() => setMov({ id: i.id, tipo: "Saída", quantidade: "1", destino: "", patrimonio: "" })}>Movimentar</Button>
+                      <div className="flex flex-wrap gap-2">
+                        <Button size="sm" variant="outline" onClick={() => setMov({ id: i.id, tipo: "Saída", quantidade: "1", destino: "", patrimonio: "" })}>Movimentar</Button>
+                        {ehAdmin && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => excluir(i)}>Excluir</Button>}
+                      </div>
                     )}
                   </td>
                 </tr>
