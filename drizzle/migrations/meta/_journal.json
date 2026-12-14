@@ -120,6 +120,13 @@
       "when": 1796815934792,
       "tag": "0016_equipamentos_motivo_patrimonio",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797250544321,
+      "tag": "0017_equipamentos_envio_patrimonio",
+      "breakpoints": true
     }
   ]
 }

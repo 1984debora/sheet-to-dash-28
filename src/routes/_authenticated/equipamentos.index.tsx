@@ -35,6 +35,7 @@ function Lista() {
     const q = busca.trim().toLowerCase();
     return equips.filter(
       (e) =>
+        e.status !== "Enviado ao patrimônio" &&
         (status === "todos" || e.status === status) &&
         (!q ||
           [e.patrimonio, e.numero_serie, e.tipo, e.marca, e.modelo, e.usuario_responsavel, e.localizacoes?.setores?.nome]
@@ -97,7 +98,7 @@ function Lista() {
           />
           <select value={status} onChange={(e) => setStatus(e.target.value)} className={`${selectCls} h-8 w-auto text-[12px]`}>
             <option value="todos">Status: todos</option>
-            {STATUS_EQUIP.map((s) => <option key={s}>{s}</option>)}
+            {STATUS_EQUIP.filter((s) => s !== "Enviado ao patrimônio").map((s) => <option key={s}>{s}</option>)}
           </select>
 
           {/* Botões de impressão em lote */}

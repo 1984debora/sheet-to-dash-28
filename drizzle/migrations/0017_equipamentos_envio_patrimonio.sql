@@ -1,0 +1,1 @@
+ALTER TABLE public.equipamentos ADD COLUMN IF NOT EXISTS enviado_patrimonio_em timestamptz, ADD COLUMN IF NOT EXISTS enviado_patrimonio_por text;

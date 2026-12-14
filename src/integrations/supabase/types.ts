@@ -70,6 +70,8 @@ export type Database = {
           created_at: string
           data_compra: string | null
           endereco_ip: string | null
+          enviado_patrimonio_em: string | null
+          enviado_patrimonio_por: string | null
           garantia_ate: string | null
           id: string
           localizacao_id: string | null
@@ -99,6 +101,8 @@ export type Database = {
           created_at?: string
           data_compra?: string | null
           endereco_ip?: string | null
+          enviado_patrimonio_em?: string | null
+          enviado_patrimonio_por?: string | null
           garantia_ate?: string | null
           id?: string
           localizacao_id?: string | null
@@ -127,6 +131,8 @@ export type Database = {
           created_at?: string
           data_compra?: string | null
           endereco_ip?: string | null
+          enviado_patrimonio_em?: string | null
+          enviado_patrimonio_por?: string | null
           garantia_ate?: string | null
           id?: string
           localizacao_id?: string | null

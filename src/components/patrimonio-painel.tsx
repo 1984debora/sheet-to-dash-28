@@ -55,7 +55,16 @@ export function PatrimonioPainel() {
     try {
       const atuais = equipamentosPatrimonio(await qc.fetchQuery(equipamentosQuery)).filter((e) => selecionados.includes(e.id));
       if (atuais.length !== escolhidos.length || !atuais.length) throw new Error("A situação de um equipamento mudou. Confira a seleção.");
-      await baixarTermoPatrimonio(atuais, await identificarResponsavelTi(dados));
+      const comResponsavel = await identificarResponsavelTi(dados);
+      await baixarTermoPatrimonio(atuais, comResponsavel);
+      if (podeEditar) {
+        const { error } = await supabase.from("equipamentos")
+          .update({ enviado_patrimonio_em: new Date().toISOString(), enviado_patrimonio_por: comResponsavel.responsavelTi })
+          .in("id", atuais.map((e) => e.id));
+        if (error) throw new Error("Termo baixado, mas não foi possível registrar o envio.");
+        await qc.invalidateQueries({ queryKey: ["equipamentos"] });
+      }
+      setSelecionados([]);
       setAberto(false);
       toast.success("Termo de envio ao Patrimônio baixado");
     } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível gerar o termo"); }
@@ -71,7 +80,7 @@ export function PatrimonioPainel() {
       <table className="w-full text-left text-[12.5px]">
         <thead><tr className="border-b border-line text-muted-ink">
           <th className="p-3"><input type="checkbox" aria-label="Selecionar todos os enviados ao Patrimônio" checked={todos} onChange={() => setSelecionados((prev) => todos ? prev.filter((id) => !filtrados.some((e) => e.id === id)) : [...new Set([...prev, ...filtrados.map((e) => e.id)])])} /></th>
-          {["Patrimônio", "Equipamento", "Nº de série", "Setor · Local", "Motivo do envio"].map((h) => <th key={h} className="p-3 font-medium">{h}</th>)}
+          {["Patrimônio", "Equipamento", "Nº de série", "Setor · Local", "Motivo do envio", "Enviado em", "Enviado por"].map((h) => <th key={h} className="p-3 font-medium">{h}</th>)}
         </tr></thead>
         <tbody className="divide-y divide-line">{filtrados.map((e) => <tr key={e.id}>
           <td className="p-3"><input type="checkbox" aria-label={`Selecionar ${e.patrimonio}`} checked={selecionados.includes(e.id)} onChange={() => setSelecionados((prev) => prev.includes(e.id) ? prev.filter((id) => id !== e.id) : [...prev, e.id])} /></td>
@@ -80,6 +89,8 @@ export function PatrimonioPainel() {
           <td className="p-3">{e.numero_serie || "—"}</td>
           <td className="p-3">{rotuloLocal(e.localizacoes)}</td>
           <td className="p-3"><MotivoPatrimonio equip={e} podeEditar={podeEditar} /></td>
+          <td className="p-3 whitespace-nowrap">{e.enviado_patrimonio_em ? new Date(e.enviado_patrimonio_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : <span className="text-muted-ink">Termo não gerado</span>}</td>
+          <td className="p-3">{e.enviado_patrimonio_por || "—"}</td>
         </tr>)}</tbody>
       </table>
       {!filtrados.length && <Vazio texto="Nenhum equipamento enviado ao Patrimônio." />}

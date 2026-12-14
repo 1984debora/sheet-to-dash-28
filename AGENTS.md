@@ -23,3 +23,4 @@
 - Remote term signing uses unguessable tokens on public.termos, read/signed only through SECURITY DEFINER functions granted to anon (/assinar/$token).
 
 - Global search (Ctrl+K) lives in src/components/busca-global.tsx and reads only non-secret columns; never add passwords to search or the quick store card.
+- Equipment with status "Enviado ao patrimônio" is shown only in the Patrimônio tab; generating the sending term stamps enviado_patrimonio_em/por (issuer display name) on the selected equipment.
