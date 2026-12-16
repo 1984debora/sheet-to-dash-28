@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Pencil } from "lucide-react";
@@ -9,7 +9,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Cartao, Pill, Titulo, Vazio, Campo, selectCls } from "@/components/inventario";
-import { fmtData, manutencoesQuery, STATUS_MANUT, STATUS_EQUIP } from "@/lib/inventario";
+import { fmtData, localizacoesQuery, manutencoesQuery, STATUS_MANUT, STATUS_EQUIP } from "@/lib/inventario";
+import { dadosDevolucaoEstoque } from "@/lib/estoque-regras";
+import { garantirLocalEstoqueTI } from "@/lib/estoque-ti";
 import { usePapel } from "@/hooks/use-papel";
 
 export const Route = createFileRoute("/_authenticated/manutencoes")({

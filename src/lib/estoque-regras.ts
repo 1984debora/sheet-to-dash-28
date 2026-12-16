@@ -5,7 +5,7 @@ export function disponivelNoEstoque(equip: { status: string }) {
   return equip.status === "Em estoque";
 }
 
-type LocalEstoque = {
+export type LocalEstoque = {
   id: string;
   nome: string;
   setor_id: string;

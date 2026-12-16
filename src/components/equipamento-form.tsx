@@ -11,6 +11,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Campo, selectCls } from "@/components/inventario";
 import { SugestaoConta, ContaDoAparelho, vincularConta } from "@/components/contas-moveis";
 import { localizacoesQuery, setoresQuery, rotuloLocal, STATUS_EQUIP } from "@/lib/inventario";
+import { encontrarLocalEstoqueTI } from "@/lib/estoque-regras";
+import { garantirLocalEstoqueTI } from "@/lib/estoque-ti";
 
 type Equip = Tables<"equipamentos">;
 
@@ -88,15 +90,7 @@ export function EquipamentoForm({
       let novoUsuario = p.usuario_responsavel;
 
       if (novoStatus === "Em estoque") {
-        // Busca subsetor 'Estoque' de TI ou qualquer local do setor TI
-        const localEstoqueTI =
-          locais.find(
-            (l) =>
-              /ti|inform[aá]tica/i.test(l.setores?.nome ?? "") &&
-              /estoque/i.test(l.nome)
-          ) ??
-          locais.find((l) => /ti|inform[aá]tica/i.test(l.setores?.nome ?? ""));
-
+        const localEstoqueTI = encontrarLocalEstoqueTI(locais);
         if (localEstoqueTI) novoLocal = localEstoqueTI.id;
         novoUsuario = ""; // Limpa usuário responsável
       } else if (novoStatus === "Enviado ao patrimônio") {

@@ -17,6 +17,13 @@ describe("Subgrupo Estoque da TI", () => {
     ];
     expect(encontrarLocalEstoqueTI(locais)?.id).toBe("estoque-ti");
   });
+  it("não usa outra sala do TI como substituta do Estoque", () => {
+    const locais = [
+      { id: "sala-ti", nome: "Sala principal", setor_id: "2", setores: { nome: "TI" } },
+      { id: "estoque-loja", nome: "Estoque", setor_id: "1", setores: { nome: "Loja 1" } },
+    ];
+    expect(encontrarLocalEstoqueTI(locais)).toBeUndefined();
+  });
   it("ao devolver, limpa o responsável e vincula o equipamento ao Estoque da TI", () => {
     expect(dadosDevolucaoEstoque("estoque-ti")).toEqual({
       status: "Em estoque",

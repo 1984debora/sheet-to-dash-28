@@ -9,7 +9,8 @@ import { UsuarioSugestao } from "@/components/usuario-sugestao";
 import { Cartao, Campo, Pill, Titulo, Vazio, selectCls } from "@/components/inventario";
 import { EquipamentoForm } from "@/components/equipamento-form";
 import { TermoDialog } from "@/components/termo-dialog";
-import { disponivelNoEstoque } from "@/lib/estoque-regras";
+import { dadosDevolucaoEstoque, disponivelNoEstoque } from "@/lib/estoque-regras";
+import { garantirLocalEstoqueTI } from "@/lib/estoque-ti";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SuprimentosConteudo } from "./suprimentos";
 import { MovimentacoesConteudo } from "./movimentacoes";
@@ -92,12 +93,28 @@ export function EstoqueConteudo({ localPadrao, semHistorico }: { localPadrao?: s
 
   async function registrarEntrada() {
     if (!entradaId) { toast.error("Escolha o equipamento"); return; }
-    const { error } = await supabase.from("equipamentos")
-      .update({ status: "Em estoque", usuario_responsavel: null }).eq("id", entradaId);
-    if (error) { toast.error(error.message); return; }
-    toast.success("Entrada registrada");
-    setEntradaId("");
-    qc.invalidateQueries();
+    const equipamento = equips.find((e) => e.id === entradaId);
+    try {
+      const localEstoqueId = await garantirLocalEstoqueTI(locais);
+      const { error } = await supabase.from("equipamentos")
+        .update(dadosDevolucaoEstoque(localEstoqueId)).eq("id", entradaId);
+      if (error) { toast.error(error.message); return; }
+      if (equipamento && equipamento.localizacao_id !== localEstoqueId) {
+        const { error: erroHistorico } = await supabase.from("movimentacoes").insert({
+          equipamento_id: entradaId,
+          origem_localizacao_id: equipamento.localizacao_id,
+          destino_localizacao_id: localEstoqueId,
+          usuario_anterior: equipamento.usuario_responsavel,
+          motivo: "Entrada registrada no Estoque da TI",
+        });
+        if (erroHistorico) toast.error(`Entrada registrada, mas o histórico de localização não foi gravado: ${erroHistorico.message}`);
+      }
+      toast.success("Entrada registrada no Estoque da TI");
+      setEntradaId("");
+      await qc.invalidateQueries();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível localizar o Estoque da TI");
+    }
   }
 
   const th = "px-3 py-2 text-left font-mono text-[10px] uppercase text-muted-ink";

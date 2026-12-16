@@ -7,7 +7,8 @@ import { ehMovel } from "@/components/equipamento-form";
 import { AssinaturaPad } from "@/components/assinatura-pad";
 import { baixarTermoDevolucao, type DadosTermoDevolucao } from "@/lib/termo-responsabilidade";
 import { Campo } from "@/components/inventario";
-import { setorEhTI } from "@/lib/estoque-regras";
+import { dadosDevolucaoEstoque } from "@/lib/estoque-regras";
+import { garantirLocalEstoqueTI } from "@/lib/estoque-ti";
 import { identificarResponsavelTi } from "@/lib/responsavel-ti";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,13 +26,17 @@ export function TermoDevolucaoDialog({ equip, setor = "", onClose }: { equip: Ta
   const [voltarEstoque, setVoltarEstoque] = useState(true);
   async function devolverAoEstoque() {
     if (!voltarEstoque || equip.status === "Em estoque") return;
-    const { data: locais } = await supabase.from("localizacoes").select("id, setores(nome)");
-    const ti = (locais ?? []).find((l) => setorEhTI(l.setores?.nome ?? ""));
-    const { error } = await supabase.from("equipamentos").update({ status: "Em estoque", usuario_responsavel: null, ...(ti ? { localizacao_id: ti.id } : {}) }).eq("id", equip.id);
+    const { data: locais, error: erroLocais } = await supabase.from("localizacoes").select("id, nome, setor_id, setores(nome)");
+    if (erroLocais) throw new Error(erroLocais.message);
+    const localEstoqueId = await garantirLocalEstoqueTI(locais ?? []);
+    const { error } = await supabase.from("equipamentos").update(dadosDevolucaoEstoque(localEstoqueId)).eq("id", equip.id);
     if (error) throw new Error(error.message);
-    if (ti && ti.id !== equip.localizacao_id) await supabase.from("movimentacoes").insert({ equipamento_id: equip.id, origem_localizacao_id: equip.localizacao_id, destino_localizacao_id: ti.id, usuario_anterior: equip.usuario_responsavel, motivo: `Devolução: ${f.motivo}`.slice(0, 200) });
-    qc.invalidateQueries();
-    toast.success("Equipamento desvinculado e devolvido ao estoque do TI");
+    if (localEstoqueId !== equip.localizacao_id) {
+      const { error: erroHistorico } = await supabase.from("movimentacoes").insert({ equipamento_id: equip.id, origem_localizacao_id: equip.localizacao_id, destino_localizacao_id: localEstoqueId, usuario_anterior: equip.usuario_responsavel, motivo: `Devolução: ${f.motivo}`.slice(0, 200) });
+      if (erroHistorico) throw new Error(`Equipamento devolvido, mas o histórico não foi gravado: ${erroHistorico.message}`);
+    }
+    await qc.invalidateQueries();
+    toast.success("Equipamento desvinculado e devolvido ao Estoque da TI");
   }
   const [modo, setModo] = useState<"form" | "assinar" | "link">("form");
   const [link, setLink] = useState("");

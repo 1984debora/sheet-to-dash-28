@@ -130,7 +130,7 @@ export const manutencoesQuery = queryOptions({
     ok(
       await supabase
         .from("manutencoes")
-        .select("*, equipamentos(id, patrimonio, tipo, modelo, status)")
+        .select("*, equipamentos(id, patrimonio, tipo, modelo, status, localizacao_id, usuario_responsavel)")
         .order("data", { ascending: false }),
     ),
 });
